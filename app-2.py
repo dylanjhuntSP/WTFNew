@@ -6,11 +6,13 @@ import streamlit as st
 st.set_page_config(page_title="FeelBetter", page_icon="💜", layout="centered")
 
 def load_data():
-    p = Path("content.json")
-    if not p.exists():
-        p = Path("/mnt/data/content.json")
-    with p.open("r", encoding="utf-8") as f:
-        return json.load(f)
+    here = Path(__file__).resolve().parent
+    for p in [Path(os.environ.get("CONTENT_JSON","")), here/"content.json", Path.cwd()/"content.json", Path("/mount/src/wtfnew/content.json"), Path("/app/content.json"), Path("/mnt/data/content.json")]:
+        if p and p.exists():
+            with p.open("r", encoding="utf-8") as f:
+                return json.load(f)
+    import streamlit as st
+    st.error("content.json not found; set CONTENT_JSON or place it next to the app file."); st.stop()
 
 @st.cache_data
 def get_data():
